@@ -7,6 +7,7 @@
 // defining the constant bucket size
 #define SIZE 127
 
+//Defining structure for parcel information
 typedef struct Parcel
 {
 	char* destination;
@@ -17,6 +18,7 @@ typedef struct Parcel
 
 }Parcel;
 
+//Defining structure for hash table
 typedef struct hashTable {
 	Parcel* Table[SIZE];
 }hashTable;
