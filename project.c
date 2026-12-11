@@ -38,6 +38,7 @@ void DisplayByCountry(hashTable* hashTable);
 void DisplayLoadAndValuation(hashTable* hashTable);
 char* GetCountryName(hashTable* hashTable, char* country);
 void CalculateTotals(Parcel* root, float* totalweight, float* totalvalue);
+void DisplayLightestAndHeaviestParcel(hashTable* hashTable);
 
 
 
@@ -53,7 +54,7 @@ int main(void) {
 		printf("1. Enter country name and display all the parcels details\n");
 		printf("2. Enter country and weight pair and display parcel details\n");
 		printf("3. Display the total parcel load and valuation for a country\n");
-		printf("4. Enter the country name and display cheapest and most expensive parcel’s details.\n");
+		printf("4. Enter the country name and display cheapest and most expensive parcel's details.\n");
 		printf("5. Enter the country name and display lightest and heaviest parcel for the country.\n");
 		printf("6. Exit the application\n");
 
@@ -236,6 +237,8 @@ void LoadParcels(char* filename, struct hashTable* hashTable) {
 
 	//closing the file after reading all the parcel information
 	fclose(file);
+
+	free(destination);
 }
 
 // FUNCTION : printTree()
@@ -319,7 +322,7 @@ void DisplayByCountry(hashTable* hashTable) {
 
 	printf("\n");
 	printf("Parcels for country: %s\n\n", country);
-	printf("%-15s %-10s %-10s\n", "Destination", "Weight","Value");
+	printf("%-15s %-10s %-10s\n", "Destination", "Weight (g)", "Value ($)");
 	printTree(root);
 	printf("\n");
 
@@ -384,3 +387,44 @@ void DisplayLoadAndValuation(hashTable* hashTable) {
 }
 
 
+// FUNCTION : DisplayLightestAndHeaviestParcel()
+// DESCRIPTION: 
+//      This function takes user input for a country name and determines prints its lightes and heaviest parcel if it exists in the hash table.
+// PARAMETERS:
+//		hashTable* hashTable: the hash table where the parcel information is stored
+// RETURNS:
+//		None.
+void DisplayLightestAndHeaviestParcel(hashTable* hashTable) {
+
+	//Getting the country name from the user
+	char country[50];
+	if (GetCountryName(hashTable, country) == NULL) {
+		return;
+	}
+	// Finding the bucket for the country and using the root of the tree in that bucket to get data for all parcels for that country
+	unsigned long bucket = hash(country);
+	Parcel* root = hashTable->Table[bucket];
+
+	// Finding the lightest and heaviest parcels
+
+	//Traversing the left child of the tree to find the lightest parcel
+	Parcel* lightestParcel= root;
+	while (lightestParcel->LeftChild != NULL) {
+		lightestParcel = lightestParcel->LeftChild;
+	}
+
+	//Traversing the right child of the tree to find the heaviest parcel
+	Parcel* heaviestParcel = root;
+	while (heaviestParcel->RightChild != NULL) {
+		heaviestParcel = heaviestParcel->RightChild;
+	}
+	printf("\n");
+	printf("%s\n", country);
+	printf("_______________\n");
+	printf("Lightest parcel:\n");
+	printf("%-10s %-10s\n", "Weight (g)", "Value ($)");
+	printf("%-10.2f %-10.2f\n\n", lightestParcel->weight, lightestParcel->value);
+	printf("Heaviest parcel:\n");
+	printf("%-10s %-10s\n", "Weight (g)", "Value ($)");
+	printf("%-10.2f %-10.2f\n\n", heaviestParcel->weight, heaviestParcel->value);
+}
