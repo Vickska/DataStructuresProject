@@ -1,4 +1,4 @@
-﻿ Azerbaijan|38715|773
+ Azerbaijan|38715|773
  Italy|7577|959
  Ukraine|29552|1884
  Germany|32742|962

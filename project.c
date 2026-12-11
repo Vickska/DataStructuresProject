@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <ctype.h>
 
 // defining the constant bucket size
 #define SIZE 127
@@ -29,12 +30,27 @@ Parcel* InsertParcelInTree(Parcel* parent, char* destination, float weight, floa
 hashTable* initializeHashTable();
 unsigned long hash(char* destination);
 void LoadParcels(char* filename, struct hashTable* hashTable);
+void printTree(Parcel* root);
+void DisplayByCountry(hashTable* hashTable);
+
 
 int main(void) {
 
 	hashTable* parcelHashTable = initializeHashTable();
 	LoadParcels("Couriers.txt", parcelHashTable);
 	
+	int running = 1;
+
+	while (running) {
+		printf("Parcel Info Menu\n");
+		printf("1. Enter country name and display all the parcels details\n");
+		printf("2. Enter country and weight pair and display parcel details\n");
+		printf("3. Display the total parcel load and valuation for a country\n");
+		printf("4. Enter the country name and display cheapest and most expensive parcel’s details.\n");
+		printf("5. Enter the country name and display lightest and heaviest parcel for the country.\n");
+		printf("6. Exit the application\n");
+
+	}
 	return 0;
 }
 
@@ -132,7 +148,6 @@ Parcel* InsertParcelInTree(Parcel* parent, char* destination, float weight, floa
 	return parent;
 }
 
-
 // FUNCTION : hash()
 // DESCRIPTION: 
 //      This function hashes a parcel's destination and gets its bucket number
@@ -154,14 +169,12 @@ unsigned long hash(char* destination) {
 
 }
 
-
-
 // FUNCTION : LoadParcels()
 // DESCRIPTION: 
 //      This function reads the parcel information from a file and loads it into the hash table
 // PARAMETERS:
 //		char* filename: the name of the file containing the parcel information
-//		char* hashTable: the hash table where the parcel information will be stored
+//		hashTable* hashTable: the hash table where the parcel information will be stored
 // RETURNS:
 //		none.
 void LoadParcels(char* filename, struct hashTable* hashTable) {
@@ -177,7 +190,7 @@ void LoadParcels(char* filename, struct hashTable* hashTable) {
 	char buffer[100];
 
 	//create an array to hold the parcel's information
-	char* destination = malloc(sizeof(destination));
+	char* destination = malloc(21);
 	char weight[10];
 	char value[10];
 
@@ -191,6 +204,11 @@ void LoadParcels(char* filename, struct hashTable* hashTable) {
 		char* info = strtok(buffer, "|");
 
 		while (info != NULL) {
+			// removing any whitespace from the beginning of the destination string
+			while (*info == ' ')
+			{
+				info++;
+			}
 			strcpy(destination, info);
 			info = strtok(NULL, "|");
 			strcpy(weight, info);
@@ -203,9 +221,6 @@ void LoadParcels(char* filename, struct hashTable* hashTable) {
 		float weightFloat = strtof(weight, NULL);
 		float valueFloat = strtof(value, NULL);
 		
-		//creating a new parcel node with the destination, weight, and value
-		Parcel *newParcel = InitializeParcel(destination, weightFloat, valueFloat);
-
 		//inserting the new parcel into the tree structure in the correct position based on weight
 		unsigned long bucket = hash(destination);
 		hashTable->Table[bucket] = InsertParcelInTree(hashTable->Table[bucket], destination, weightFloat, valueFloat);
@@ -216,3 +231,67 @@ void LoadParcels(char* filename, struct hashTable* hashTable) {
 	fclose(file);
 }
 
+// FUNCTION : DisplayByCountry()
+// DESCRIPTION: 
+//      This function takes user input for a country name and displays all parcels for that country in order
+// PARAMETERS:
+//		hashTable* hashTable: the hash table where the parcel information is stored
+// RETURNS:
+//		none.
+void DisplayByCountry(hashTable* hashTable) {
+
+	//Getting the country name from the user
+	printf("Enter the country name: ");
+	char country[50];
+	fgets(country, sizeof(country), stdin);
+	country[strcspn(country, "\n")] = '\0';
+
+	// Finding the bucket for the country and using the root of the tree in that bucket to print all parcels for that country
+	unsigned long bucket = hash(country);
+	Parcel* root = hashTable->Table[bucket];
+	if (root == NULL) {
+		printf("No parcels found for country: %s\n", country);
+		printf("Please enter the country name as it appears in the file. i.e [Italy] [Trinidad & Tobago] [Russian Federation]\n\n");
+		return;
+	}
+	//checking if the hashtable bucket and country match 
+	else if (strcmp(root->destination, country) != 0)
+	{
+		printf("No parcels found for country: %s\n", country);
+		printf("Please enter the country name as it appears in the file. i.e [Italy] [Trinidad & Tobago] [Russian Federation]\n\n");
+		return;
+	}
+		printf("\n");
+		printf("Parcels for country: %s\n\n", country);
+		printf("%-15s %-10s %-10s\n", "Destination", "Weight","Value");
+		printTree(root);
+		printf("\n");
+
+	
+};
+
+
+// FUNCTION : printTree()
+// DESCRIPTION: 
+//      This function prints the contents of a parcel tree
+// PARAMETERS:
+//		Parcel* root: the root of the tree to print
+// RETURNS:
+//		none.
+void printTree(Parcel* root)
+{
+	// If the tree is empty, exit the function
+	if (root == NULL)
+		return;
+	
+	// Traverse left subtree
+	printTree(root->LeftChild);
+
+	// Print the current node's data
+	printf("%-15s %-10.2f %-10.2f\n", root->destination, root->weight, root->value);
+
+	// Traverse right subtree
+	printTree(root->RightChild);
+
+
+}
