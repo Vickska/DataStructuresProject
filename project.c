@@ -39,6 +39,10 @@ void DisplayLoadAndValuation(hashTable* hashTable);
 char* GetCountryName(hashTable* hashTable, char* country);
 void CalculateTotals(Parcel* root, float* totalweight, float* totalvalue);
 void DisplayLightestAndHeaviestParcel(hashTable* hashTable);
+void DisplayWeightComparison(hashTable* hashTable);
+void PrintWeightComparison(Parcel* root, float weight, int option);
+void DisplayCheapestAndMostExpensive(hashTable* hashTable);
+void FindCheapestAndMostExpensive(Parcel* root, Parcel** cheapest, Parcel** mostExpensive);
 
 
 
@@ -48,8 +52,11 @@ int main(void) {
 	LoadParcels("Couriers.txt", parcelHashTable);
 	
 	int running = 1;
+	int choice;
+	char input[10];
 
-	while (running) {
+	while (running) 
+	{
 		printf("Parcel Info Menu\n");
 		printf("1. Enter country name and display all the parcels details\n");
 		printf("2. Enter country and weight pair and display parcel details\n");
@@ -57,7 +64,44 @@ int main(void) {
 		printf("4. Enter the country name and display cheapest and most expensive parcel's details.\n");
 		printf("5. Enter the country name and display lightest and heaviest parcel for the country.\n");
 		printf("6. Exit the application\n");
+		scanf("%d", &choice);
+		fgets(input, sizeof(input), stdin);
+		//removing the new line character
+		input[strcspn(input, "\n")] = '\0';
 
+		//gets users choice
+		switch (choice)
+		{
+			//displays all parcels for the selected country
+		case 1:
+			DisplayByCountry(parcelHashTable);
+			break;
+			//displays parcels with higher or lower weight
+		case 2:
+			DisplayWeightComparison(parcelHashTable);
+			break;
+			//displays total parcel load and valuation
+		case 3:
+			DisplayLoadAndValuation(parcelHashTable);
+			break;
+			//displays the cheapest and most expensive parcel
+		case 4:
+			DisplayCheapestAndMostExpensive(parcelHashTable);
+			break;
+			//displays the lightest and heaviest parcel
+		case 5:
+			DisplayLightestAndHeaviestParcel(parcelHashTable);
+			break;
+			//exits the application
+		case 6:
+			running = 0;
+			printf("\nExiting application\n");
+			break;
+			//invalid choice
+		default:
+			printf("\nInvalid choice\n");
+			break;
+		}
 	}
 	return 0;
 }
@@ -329,6 +373,97 @@ void DisplayByCountry(hashTable* hashTable) {
 	
 };
 
+// FUNCTION : PrintWeightComparison()
+// DESCRIPTION:
+//		This function traverses the parcel tree and displays
+//		parcels whose weight is higher or lower than a
+//		specified weight
+// PARAMETERS:
+//		Parcel* root: the root of the parcel tree
+//		float weight: the weight entered by the user
+//		int option: determines whether higher or lower
+//		parcels should be displayed
+// RETURNS:
+//		None
+void PrintWeightComparison(Parcel* root, float weight, int option)
+{
+	//checks if the tree is empty
+	if (root == NULL)
+	{
+		return;
+	}
+
+	//traverse left subtree
+	PrintWeightComparison(root->LeftChild, weight, option);
+
+	//display parcels with higher weight
+	if (option == 1 && root->weight > weight)
+	{
+		//displays the current parcel's destination, weight and value
+		printf("%-15s %-10.2f %-10.2f\n", root->destination, root->weight, root->value);
+	}
+
+	//display parcels with lower weight
+	if (option == 2 && root->weight < weight)
+	{
+		//displays the current parcel's destination, weight and value
+		printf("%-15s %-10.2f %-10.2f\n", root->destination, root->weight, root->value);
+	}
+
+	//traverse right subtree
+	PrintWeightComparison(root->RightChild, weight, option);
+}
+
+
+// FUNCTION : DisplayWeightComparison()
+// DESCRIPTION:
+//		This function takes user input for a country name and
+//		weight and displays parcels whose weight is higher
+//		or lower than the entered weight
+// PARAMETERS:
+//		hashTable* hashTable: the hash table where the parcel
+//		information is stored
+// RETURNS:
+//		None
+void DisplayWeightComparison(hashTable* hashTable)
+{
+	char country[50];
+	//validates the country name
+	if (GetCountryName(hashTable, country) == NULL)
+	{
+		return;
+	}
+	//getting the weight and option from the user
+	float weight;
+	int option;
+	//prompting the user to enter the weight
+	printf("Enter parcel weight: ");
+	scanf("%f", &weight);
+	//prompting the user to choose whether to display parcels with higher or lower weight
+	printf("1. Display parcels with higher weight\n");
+	printf("2. Display parcels with lower weight\n");
+	printf("Enter option: ");
+	scanf("%d", &option);
+
+	//validating the option entered by the user
+	if (option != 1 && option != 2)
+	{
+		printf("Invalid option.");
+		return;
+	}
+
+	//finding the bucket for the country
+	unsigned long bucket = hash(country);
+	Parcel* root = hashTable->Table[bucket];
+	//displays the selected country name
+	printf("\nParcels for country: %s\n\n", country);
+	//prints column headers for the parcel information
+	printf("%-15s %-15s %-15s\n", "Destination", "Weight (g)", "Value ($)");
+	//calls the printwewightcomparison function to display parcels matching the user's option
+	PrintWeightComparison(root, weight, option);
+
+	printf("\n");
+}
 
 // FUNCTION : CalculateTotals()
 // DESCRIPTION: 
@@ -386,6 +521,88 @@ void DisplayLoadAndValuation(hashTable* hashTable) {
 
 }
 
+// FUNCTION : FindCheapestAndMostExpensive()
+// DESCRIPTION:
+//		This function traverses the parcel tree and finds
+//		the cheapest and most expensive parcels.
+// PARAMETERS:
+//		Parcel* root: the root of the parcel tree
+//		Parcel** cheapest: pointer to the cheapest parcel
+//		Parcel** mostExpensive: pointer to the most expensive parcel
+// RETURNS:
+//		None
+void FindCheapestAndMostExpensive(Parcel* root, Parcel** cheapest, Parcel** mostExpensive)
+{
+	//checks if the tree is empty and if so exit the function
+	if (root == NULL)
+	{
+		return;
+	}
+
+	//traverse left subtree
+	FindCheapestAndMostExpensive(root->LeftChild, cheapest, mostExpensive);
+
+	//updates the cheapest parcel
+	if (*cheapest == NULL || root->value < (*cheapest)->value)
+	{
+		*cheapest = root;
+	}
+
+	//updates most expensive parcel
+	if (*mostExpensive == NULL || root->value > (*mostExpensive)->value)
+	{
+		*mostExpensive = root;
+	}
+
+	//traverse right subtree
+	FindCheapestAndMostExpensive(root->RightChild, cheapest, mostExpensive);
+}
+
+
+// FUNCTION : DisplayCheapestAndMostExpensive()
+// DESCRIPTION:
+//		This function takes user input for a country name and
+//		displays the cheapest and most expensive parcel
+// PARAMETERS:
+//		hashTable* hashTable: the hash table where parcel information is stored
+// RETURNS:
+//		None
+void DisplayCheapestAndMostExpensive(hashTable* hashTable)
+{
+	//gets the country name from the user
+	char country[50];
+	//validates the country name
+	if (GetCountryName(hashTable, country) == NULL)
+	{
+		return;
+	}
+
+	//finding the bucket for the country
+	unsigned long bucket = hash(country);
+	Parcel* root = hashTable->Table[bucket];
+	//initializes the pointers before searching for parcels
+	Parcel* cheapest = NULL;
+	Parcel* mostExpensive = NULL;
+
+	//finds the cheapest and most expensive parcels
+	FindCheapestAndMostExpensive(root, &cheapest, &mostExpensive);
+	printf("\n");
+	//displays the selected country
+	printf("%s\n", country);
+	printf("_______________\n");
+	//prints cheapest parcel
+	printf("Cheapest parcel:\n");
+	//prints column heading
+	printf("%-10s %-10s\n", "Weight (g)", "Value ($)");
+	//prints the weight and value of the cheapest parcel
+	printf("%-10.2f %-10.2f\n\n", cheapest->weight, cheapest->value);
+	//prints expensive parcel
+	printf("Most expensive parcel:\n");
+	//prints column heading
+	printf("%-10s %-10s\n", "Weight (g)", "Value ($)");
+	//prints the weight and value of the most expensive parcel
+	printf("%-10.2f %-10.2f\n\n", mostExpensive->weight, mostExpensive->value);
+}
 
 // FUNCTION : DisplayLightestAndHeaviestParcel()
 // DESCRIPTION: 
