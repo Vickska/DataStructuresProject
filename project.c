@@ -1,3 +1,12 @@
+/*
+FILE          : project.c
+PROJECT       : SENG1050 - GROUP PROJECT
+PROGRAMMER    : Vicky Nyangoma Kamanyire and Savi Sharma
+FIRST VERSION : 2026 - 12 - 01
+DESCRIPTION:  This program uses tree data structures and hash tables to manage various parcels and display output based on specific requirements
+
+			  Link to Github repository: https://github.com/Vickska/DataStructuresProject.git
+*/
 #pragma warning (disable: 4996)
 
 #include <stdio.h>
