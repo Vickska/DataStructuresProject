@@ -43,6 +43,8 @@ void DisplayWeightComparison(hashTable* hashTable);
 void PrintWeightComparison(Parcel* root, float weight, int option);
 void DisplayCheapestAndMostExpensive(hashTable* hashTable);
 void FindCheapestAndMostExpensive(Parcel* root, Parcel** cheapest, Parcel** mostExpensive);
+void FreeTree(Parcel* root);
+void FreeHashTable(hashTable* hashTable);
 
 
 
@@ -103,6 +105,8 @@ int main(void) {
 			break;
 		}
 	}
+	//frees all allocated memory before exiting
+	FreeHashTable(parcelHashTable);
 	return 0;
 }
 
@@ -644,4 +648,52 @@ void DisplayLightestAndHeaviestParcel(hashTable* hashTable) {
 	printf("Heaviest parcel:\n");
 	printf("%-10s %-10s\n", "Weight (g)", "Value ($)");
 	printf("%-10.2f %-10.2f\n\n", heaviestParcel->weight, heaviestParcel->value);
+}
+
+// FUNCTION : FreeTree()
+// DESCRIPTION:
+//		This function frees all nodes in the parcel tree
+// PARAMETERS:
+//		Parcel* root: the root of the tree to free
+// RETURNS:
+//		None
+void FreeTree(Parcel* root)
+{
+	//checks if the tree is empty
+	if (root == NULL)
+	{
+		return;
+	}
+
+	//frees nodes in the left subtree
+	FreeTree(root->LeftChild);
+
+	//frees nodes in the right subtree
+	FreeTree(root->RightChild);
+
+	//frees the memory allocated for destination string
+	free(root->destination);
+
+	//free the current node after its child nodes have been freed
+	free(root);
+}
+
+// FUNCTION : FreeHashTable()
+// DESCRIPTION:
+//		This function frees all parcel trees stored
+//		in the hash table and then frees the hash table.
+// PARAMETERS:
+//		hashTable* hashTable: the hash table to free
+// RETURNS:
+//		None
+void FreeHashTable(hashTable* hashTable)
+{
+	//goes through each bucket in the hash table
+	for (int i = 0; i < SIZE; i++)
+	{
+		//frees the tree stored in the current hash table bucket
+		FreeTree(hashTable->Table[i]);
+	}
+	//frees the hash table
+	free(hashTable);
 }
